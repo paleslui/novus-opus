@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Commerce Monatsdashboard (Demo)</title>
+<meta name="robots" content="noindex, nofollow">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f4f6f9; --card:#ffffff; --ink:#1b2430; --muted:#67727f; --line:#e4e9f0;
+--navy:#26456b; --teal:#2f9e8f; --amber:#dca53b; --rose:#c25b6b; --slate:#8aa0b8;
+--good:#2f9e8f; --warn:#dca53b; --bad:#c25b6b;
+--shadow:0 1px 2px rgba(20,35,55,.06),0 4px 14px rgba(20,35,55,.05);
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45}
+.wrap{max-width:1160px;margin:0 auto;padding:22px 20px 48px}
+a{color:var(--navy)}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:6px}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.2px}
+.brand span{color:var(--muted);font-weight:500}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.badge{display:inline-block;background:#fff4e0;color:#9a6b12;border:1px solid #f0d9a8;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:600;letter-spacing:.2px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;padding:7px 13px;font:inherit;font-weight:600;font-size:12.5px;cursor:pointer;transition:.12s}
+.filters button:hover{border-color:var(--slate)}
+.filters button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.hr{height:1px;background:var(--line);margin:16px 0 18px}
+</style>
+<div class="wrap">
+<div class="top">
+<div>
+<div class="brand">ErgoDesk <span>&middot; Monatsreport Gesch&auml;ftsleitung</span></div>
+<div class="sub">November 2026 &middot; Online-Shop f&uuml;r ergonomische B&uuml;rom&ouml;bel &middot; CH / DE / AT / FR</div>
+</div>
+<div style="text-align:right">
+<span class="badge">DEMO &middot; fiktive Daten</span>
+<div class="sub" style="margin-top:6px">Demo-Konzept &middot; Daten-Dashboard im E-Commerce &middot; Luigi Palese</div>
+</div>
+</div>
+
+<div class="filters" role="group" aria-label="Marktfilter">
+<button data-mkt="ALL" aria-pressed="true">Alle M&auml;rkte</button>
+<button data-mkt="CH" aria-pressed="false">Schweiz</button>
+<button data-mkt="DE" aria-pressed="false">Deutschland</button>
+<button data-mkt="AT" aria-pressed="false">&Ouml;sterreich</button>
+<button data-mkt="FR" aria-pressed="false">Frankreich</button>
+</div>
+<div class="hr"></div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow)}
+.kpi .lab{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.kpi .val{font-size:23px;font-weight:700;margin-top:7px;letter-spacing:-.4px}
+.kpi .delta{font-size:12px;font-weight:600;margin-top:5px}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--muted)}
+.kpi .foot{color:var(--muted);font-size:11.5px;margin-top:3px}
+</style>
+<div class="kpis" id="kpis"></div>
+
+<style>
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:900px){.grid,.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px 12px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 2px;font-size:14px;font-weight:700}
+.panel .cap{color:var(--muted);font-size:12px;margin-bottom:10px}
+.cwrap{position:relative;height:230px}
+.cwrap.sm{height:200px}
+</style>
+<div class="grid">
+<div class="panel"><h3>Umsatz &amp; Forecast</h3><div class="cap" id="capRev">Monatsumsatz, Dezember als Forecast</div><div class="cwrap"><canvas id="revChart"></canvas></div></div>
+<div class="panel"><h3>Umsatz nach Markt</h3><div class="cap">Anteil der M&auml;rkte, November 2026</div><div class="cwrap"><canvas id="mktChart"></canvas></div></div>
+</div>
+<div class="grid2">
+<div class="panel"><h3>Marketingkosten-Anteil (MER)</h3><div class="cap">Marketingkosten / Umsatz &middot; Ziel &lt; 20 %</div><div class="cwrap sm"><canvas id="merChart"></canvas></div></div>
+<div class="panel"><h3>Umsatz: Neu- vs. Bestandskunden</h3><div class="cap">Monatsumsatz nach Kundentyp</div><div class="cwrap sm"><canvas id="custChart"></canvas></div></div>
+</div>
+
+<style>
+.tbl-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-top:14px;overflow:hidden}
+.tbl-head{padding:14px 16px 6px}
+.tbl-head h3{margin:0 0 2px;font-size:14px;font-weight:700}
+.tbl-head .cap{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12.8px}
+th,td{text-align:left;padding:9px 16px;border-top:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px;font-weight:600}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600}
+.pill.hi{background:#fbe6e9;color:#a23b4c}.pill.mid{background:#fdf1dc;color:#8a5e12}
+.next{color:var(--navy);font-weight:600}
+@media(max-width:760px){.hidem{display:none}}
+</style>
+<div class="tbl-panel">
+<div class="tbl-head"><h3>Verlorene / gef&auml;hrdete B2B-Kunden &mdash; f&uuml;r den Vertrieb</h3><div class="cap">Automatisch markiert: keine Bestellung seit &gt; 90 Tagen oder offene Offerte ohne Abschluss</div></div>
+<div style="overflow-x:auto"><table id="lostTbl"><thead><tr>
+<th>Kunde</th><th>Markt</th><th class="hidem">Letzte Bestellung</th><th class="num">Umsatz 12M</th><th>Signal</th><th class="hidem">N&auml;chster Schritt</th>
+</tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="sub" style="margin-top:16px;line-height:1.5">
+Alle Zahlen und Namen sind frei erfunden und dienen nur der Demonstration. Interaktives Konzept-Dashboard
+(Umsatz, Marketingkosten-Anteil, Neukunden-Anteil, Deckungsbeitrag, Forecast, verlorene Kunden) f&uuml;r einen
+Daten- und Automations-Use-Case im E-Commerce. Gebaut von Luigi Palese.
+</div>
+</div>
+
+<script>
+const F=n=>"CHF "+Math.round(n).toLocaleString("de-CH");
+const Fk=n=>"CHF "+(n/1000).toLocaleString("de-CH",{maximumFractionDigits:0})+"k";
+const months=["Jan","Feb","Mrz","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+// monthly revenue per market in CHF thousands (Jan..Nov actual, Dec forecast)
+const REV={
+ CH:[540,560,620,590,650,690,630,660,740,750,840,930],
+ DE:[400,430,470,450,490,520,480,500,560,560,630,700],
+ AT:[120,125,135,130,140,150,140,145,160,165,186,210],
+ FR:[120,125,135,130,140,150,140,145,160,165,186,210]
+};
+const MER={ // marketing cost ratio % per month (shared shape, slight per-market offset)
+ CH:[19.4,18.9,18.2,19.1,18.0,17.6,18.4,17.9,17.2,17.5,17.8],
+ DE:[20.6,20.1,19.4,20.3,19.2,18.7,19.6,19.0,18.5,18.6,18.9],
+ AT:[21.2,20.6,19.9,20.8,19.8,19.3,20.1,19.6,19.0,19.2,19.5],
+ FR:[21.0,20.4,19.7,20.6,19.6,19.1,19.9,19.4,18.8,19.0,19.3]
+};
+const NEWSHARE=[0.36,0.37,0.38,0.37,0.39,0.40,0.38,0.39,0.40,0.40,0.41]; // new-customer share of revenue
+const CMARGIN=[0.372,0.378,0.385,0.381,0.390,0.395,0.388,0.392,0.399,0.401,0.403]; // contribution margin
+const mkts=["CH","DE","AT","FR"];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function rev(sel){ // returns array of 12 (thousands)
+ if(sel==="ALL")return months.map((_,i)=>sum(mkts.map(m=>REV[m][i])));
+ return REV[sel].slice();
+}
+function mer(sel){
+ if(sel==="ALL"){ // revenue-weighted
+  return Array.from({length:11},(_,i)=>{let s=0,r=0;mkts.forEach(m=>{s+=REV[m][i]*MER[m][i];r+=REV[m][i]});return s/r;});
+ }
+ return MER[sel].slice();
+}
+let sel="ALL", charts={};
+const navy=getComputedStyle(document.documentElement).getPropertyValue('--navy').trim();
+const teal=getComputedStyle(document.documentElement).getPropertyValue('--teal').trim();
+const amber=getComputedStyle(document.documentElement).getPropertyValue('--amber').trim();
+const slate=getComputedStyle(document.documentElement).getPropertyValue('--slate').trim();
+const rose=getComputedStyle(document.documentElement).getPropertyValue('--rose').trim();
+Chart.defaults.font.family="Inter, sans-serif";
+Chart.defaults.color="#67727f";
+Chart.defaults.plugins.legend.labels.boxWidth=12;
+Chart.defaults.plugins.legend.labels.boxHeight=12;
+
+function renderKPIs(){
+ const r=rev(sel), m=mer(sel);
+ const nov=r[10]*1000, oct=r[9]*1000, dec=r[11]*1000;
+ const delta=(nov-oct)/oct*100;
+ const merNov=m[10];
+ const newShare=NEWSHARE[10]*100;
+ const cm=CMARGIN[10]; const cmChf=nov*cm;
+ const cards=[
+  {lab:"Umsatz (Nov)",val:F(nov),delta:(delta>=0?"▲ ":"▼ ")+Math.abs(delta).toFixed(1)+"% ggü. Okt",cls:delta>=0?"up":"down",foot:"Monatsumsatz"},
+  {lab:"Marketingkosten-Anteil",val:merNov.toFixed(1)+"%",delta:(merNov<20?"▲ ":"▼ ")+"unter Ziel 20%",cls:merNov<20?"up":"down",foot:"Spend / Umsatz (MER)"},
+  {lab:"Neukunden-Anteil",val:newShare.toFixed(0)+"%",delta:"▲ +1 Pp ggü. Okt",cls:"up",foot:"am Monatsumsatz"},
+  {lab:"Deckungsbeitrag",val:F(cmChf),delta:(cm*100).toFixed(1)+"% Marge",cls:"flat",foot:"nach variablen Kosten"},
+  {lab:"Forecast (Dez)",val:F(dec),delta:"▲ "+((dec-nov)/nov*100).toFixed(1)+"% ggü. Nov",cls:"up",foot:"inkl. Saison / Jahresende"}
+ ];
+ document.getElementById("kpis").innerHTML=cards.map(c=>
+  `<div class="kpi"><div class="lab">${c.lab}</div><div class="val">${c.val}</div><div class="delta ${c.cls}">${c.delta}</div><div class="foot">${c.foot}</div></div>`).join("");
+}
+function renderRev(){
+ const r=rev(sel);
+ const actual=r.map((v,i)=>i<=10?v*1000:null);
+ const fc=r.map((v,i)=>i===11?v*1000:null); // Dezember = Forecast
+ const ctx=document.getElementById("revChart");
+ charts.rev&&charts.rev.destroy();
+ charts.rev=new Chart(ctx,{type:"bar",data:{labels:months,datasets:[
+  {label:"Umsatz (Ist)",data:actual,backgroundColor:navy,borderRadius:4,maxBarThickness:26},
+  {label:"Forecast",data:fc,backgroundColor:amber,borderRadius:4,maxBarThickness:26}
+ ]},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+F(c.parsed.y)}}},
+  scales:{y:{ticks:{callback:v=>(v/1000)+"k"},grid:{color:"#eef2f7"}},x:{grid:{display:false}}}}});
+}
+function renderMkt(){
+ const nov=mkts.map(m=>REV[m][10]*1000);
+ const labels=["Schweiz","Deutschland","Österreich","Frankreich"];
+ const cols=[navy,teal,amber,slate];
+ const ctx=document.getElementById("mktChart");
+ charts.mkt&&charts.mkt.destroy();
+ charts.mkt=new Chart(ctx,{type:"doughnut",data:{labels,datasets:[{data:nov,backgroundColor:cols,borderWidth:2,borderColor:"#fff"}]},
+  options:{maintainAspectRatio:false,cutout:"60%",plugins:{legend:{position:"right"},tooltip:{callbacks:{label:c=>c.label+": "+F(c.parsed)+" ("+(c.parsed/nov.reduce((a,b)=>a+b)*100).toFixed(0)+"%)"}}}}});
+}
+function renderMer(){
+ const m=mer(sel);
+ const ctx=document.getElementById("merChart");
+ charts.mer&&charts.mer.destroy();
+ charts.mer=new Chart(ctx,{type:"line",data:{labels:months.slice(0,11),datasets:[
+  {label:"MER %",data:m,borderColor:teal,backgroundColor:"rgba(47,158,143,.12)",fill:true,tension:.35,pointRadius:2,borderWidth:2},
+  {label:"Ziel 20%",data:Array(11).fill(20),borderColor:rose,borderDash:[5,4],pointRadius:0,borderWidth:1.5}
+ ]},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+c.parsed.y.toFixed(1)+"%"}}},
+  scales:{y:{suggestedMin:15,suggestedMax:22,ticks:{callback:v=>v+"%"},grid:{color:"#eef2f7"}},x:{grid:{display:false}}}}});
+}
+function renderCust(){
+ const r=rev(sel).slice(0,11);
+ const neu=r.map((v,i)=>v*1000*NEWSHARE[i]);
+ const best=r.map((v,i)=>v*1000*(1-NEWSHARE[i]));
+ const ctx=document.getElementById("custChart");
+ charts.cust&&charts.cust.destroy();
+ charts.cust=new Chart(ctx,{type:"bar",data:{labels:months.slice(0,11),datasets:[
+  {label:"Neukunden",data:neu,backgroundColor:teal,stack:"s",maxBarThickness:22},
+  {label:"Bestandskunden",data:best,backgroundColor:slate,stack:"s",maxBarThickness:22}
+ ]},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+F(c.parsed.y)}}},
+  scales:{y:{stacked:true,ticks:{callback:v=>(v/1000)+"k"},grid:{color:"#eef2f7"}},x:{stacked:true,grid:{display:false}}}}});
+}
+const LOST=[
+ {k:"Studio Nordlicht AG",m:"CH",last:"Aug 2026",r:48200,sig:["Offerte offen","hi"],next:"Follow-up Offerte O-2048"},
+ {k:"Kanzlei Bergmann & Partner",m:"DE",last:"Jul 2026",r:36500,sig:["124 Tage inaktiv","hi"],next:"Reaktivierung, Rahmenrabatt"},
+ {k:"Atelier Vogt Innenausbau",m:"CH",last:"Sep 2026",r:21800,sig:["96 Tage inaktiv","mid"],next:"Neuheiten-Mailing + Anruf"},
+ {k:"Praxis Dr. Lindqvist",m:"AT",last:"Jun 2026",r:12400,sig:["Warenkorb abgebrochen","mid"],next:"Erinnerung Stuhl-Serie"},
+ {k:"Studio Belair Sarl",m:"FR",last:"Jul 2026",r:29700,sig:["Offerte offen","hi"],next:"Follow-up Offerte O-1991"},
+ {k:"Werkraum Habegger GmbH",m:"DE",last:"Mai 2026",r:54300,sig:["> 180 Tage inaktiv","hi"],next:"Key-Account-Call vereinbaren"},
+ {k:"Co-Work Limmat",m:"CH",last:"Sep 2026",r:18900,sig:["91 Tage inaktiv","mid"],next:"Bulk-Angebot Sitz-Steh"},
+ {k:"Bureau Clément",m:"FR",last:"Aug 2026",r:15200,sig:["Preisanfrage ohne Abschluss","mid"],next:"Angebot nachfassen"}
+];
+function renderLost(){
+ const rows=(sel==="ALL"?LOST:LOST.filter(x=>x.m===sel));
+ document.querySelector("#lostTbl tbody").innerHTML=rows.map(x=>
+  `<tr><td><strong>${x.k}</strong></td><td>${x.m}</td><td class="hidem">${x.last}</td><td class="num">${F(x.r)}</td>
+   <td><span class="pill ${x.sig[1]}">${x.sig[0]}</span></td><td class="hidem next">${x.next}</td></tr>`).join("")
+   || `<tr><td colspan="6" style="color:var(--muted)">Keine markierten Kunden in diesem Markt.</td></tr>`;
+}
+function renderAll(){renderKPIs();renderRev();renderMkt();renderMer();renderCust();renderLost();
+ document.getElementById("capRev").textContent = sel==="ALL"?"Monatsumsatz, Dezember als Forecast":"Markt "+sel+" · Dezember als Forecast";}
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
+ sel=b.dataset.mkt;
+ document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ renderAll();
+}));
+renderAll();
+</script>
+</body>
+</html>
