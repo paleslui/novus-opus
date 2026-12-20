@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<!--
+     __   __   __  _   __
+    |  | |  | |  || | |  |     novus opus
+    |  | |  | |  || | |  |
+  __|__|_|__|_|__||_|_|__|__
+
+  Reading the source? Nice.
+  One file, no framework, no build step, no trackers.
+  The code lives here: https://github.com/paleslui/novus-opus
+  Spotted something, or know a better way? info@novus-opus.ch
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novus Opus – a small library of self-built software</title>
+<meta name="description" content="Android apps, web apps and automations, built in my own workshop. Cadence, Claustrum, Tradebook and Ludus: try them, read the code, download them.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://novus-opus.ch/en/">
+<link rel="alternate" hreflang="de" href="https://novus-opus.ch/">
+<link rel="alternate" hreflang="en" href="https://novus-opus.ch/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="novus opus">
+<meta property="og:title" content="Novus Opus – a small library of self-built software">
+<meta property="og:description" content="Android apps, web apps and automations: try them, read the code, download them.">
+<meta property="og:url" content="https://novus-opus.ch/en/">
+<meta property="og:image" content="https://novus-opus.ch/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbfbfe">
+<style>
+  :root {
+    --ink: #151a2d;
+    --soft: #5b6480;
+    --base: #fbfbfe;
+    --amber: #ff9a1f;  --amber2: #ffd25e;
+    --indigo: #5b5bf0; --indigo2: #9d8cff;
+    --green: #10b981;  --green2: #6ee7c7;
+    --pink: #f0468c;   --pink2: #ff9ec4;
+    --sky: #1ea7fd;    --sky2: #8fdcff;
+    --font: ui-rounded, "SF Pro Rounded", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--base); color: var(--ink); font-family: var(--font); font-size: 1.0625rem; line-height: 1.5; overflow-x: hidden; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; border-radius: 10px; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+
+  /* farbiges Licht hinter dem Glas */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .orb { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(70px); opacity: .5; will-change: transform; }
+  .o1 { background: radial-gradient(circle, var(--amber2), transparent 65%); left: -12vmax; top: -14vmax; animation: drift1 26s ease-in-out infinite alternate; }
+  .o2 { background: radial-gradient(circle, var(--indigo2), transparent 65%); right: -14vmax; top: 4vmax; animation: drift2 31s ease-in-out infinite alternate; }
+  .o3 { background: radial-gradient(circle, var(--green2), transparent 65%); left: 12vmax; top: 48vmax; animation: drift3 29s ease-in-out infinite alternate; }
+  .o4 { background: radial-gradient(circle, var(--pink2), transparent 65%); right: 2vmax; top: 78vmax; animation: drift1 34s ease-in-out infinite alternate-reverse; }
+  .o5 { background: radial-gradient(circle, var(--sky2), transparent 65%); left: -10vmax; top: 120vmax; animation: drift2 27s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1 { to { transform: translate(14vmax, 9vmax) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-12vmax, 12vmax) scale(.9); } }
+  @keyframes drift3 { to { transform: translate(10vmax, -10vmax) scale(1.2); } }
+
+  .glass {
+    background: rgba(255,255,255,.58);
+    -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 12px 40px rgba(40,50,100,.09), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+
+  /* Navigation */
+  .nav { position: sticky; top: .75rem; z-index: 10; margin-top: .75rem; }
+  .nav .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .55rem .6rem .55rem 1.1rem; border-radius: 999px; }
+  .mark { font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+  .nav nav { display: flex; gap: .25rem; }
+  .nav nav a { text-decoration: none; padding: .4rem .8rem; border-radius: 999px; font-size: .95rem; }
+  .nav nav a:hover { background: rgba(255,255,255,.8); }
+
+  /* Hero mit Regal */
+  .hero { text-align: center; padding-top: clamp(3rem, 8vw, 6rem); padding-bottom: clamp(2rem, 6vw, 4rem); }
+  .hero h1 { font-size: clamp(2.3rem, 6.4vw, 4.75rem); line-height: 1.03; letter-spacing: -.035em; font-weight: 750; margin: 0 auto 1.25rem; max-width: 15em; text-wrap: balance; }
+  .hero p { max-width: 36rem; margin: 0 auto; color: var(--soft); font-size: 1.15rem; }
+  .shelf { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(.35rem, 1.2vw, .8rem); margin: clamp(2.5rem, 7vw, 4.5rem) auto 0; padding: 0 1.5rem 14px; max-width: 34rem; height: 17rem; }
+  .plank { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; border-radius: 10px; }
+  .book {
+    position: relative; flex: 0 0 var(--w, 4.2rem); height: var(--h, 13rem); border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(160deg, var(--c2), var(--c1)); color: #fff; text-decoration: none;
+    box-shadow: 0 14px 30px -10px var(--c1), inset 2px 0 0 rgba(255,255,255,.35), inset -6px 0 12px rgba(0,0,0,.12);
+    display: flex; align-items: center; justify-content: center;
+    transform-origin: 50% 100%; transform: rotate(var(--r, 0deg));
+    transition: transform .35s cubic-bezier(.2,.9,.3,1.3);
+    animation: drop .9s cubic-bezier(.2,.9,.3,1.2) backwards; animation-delay: var(--d, 0s);
+  }
+  .book::after { content: ""; position: absolute; left: 14%; right: 14%; top: 1.1rem; height: 3px; border-radius: 3px; background: rgba(255,255,255,.6); box-shadow: 0 8px 0 rgba(255,255,255,.35); }
+  .book span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 700; letter-spacing: .02em; font-size: 1.05rem; text-shadow: 0 1px 2px rgba(0,0,0,.18); }
+  .book:hover, .book:focus-visible { transform: translateY(-1.4rem) rotate(calc(var(--r, 0deg) - 3deg)); }
+  @keyframes drop { from { transform: translateY(-140%) rotate(-14deg); opacity: 0; } }
+
+  /* Bibliothek */
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); letter-spacing: -.025em; margin: 0 0 .4rem; }
+  .lead { color: var(--soft); margin: 0 0 1.75rem; max-width: 38rem; }
+  section { scroll-margin-top: 5.5rem; }
+  .lib { padding-top: 2.5rem; padding-bottom: 2rem; }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.1rem; }
+  .card { position: relative; border-radius: 28px; padding: 1.5rem; overflow: hidden; display: flex; flex-direction: column; gap: 1.1rem; scroll-margin-top: 5.5rem; }
+  .card::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.75), transparent 60%); }
+  .card:hover::before { opacity: 1; }
+  .card > * { position: relative; }
+  .card:target { box-shadow: 0 0 0 3px var(--c1), 0 18px 50px -12px var(--c1); }
+  .c7 { grid-column: span 7; } .c5 { grid-column: span 5; } .c8 { grid-column: span 8; } .c4 { grid-column: span 4; } .c12 { grid-column: span 12; }
+  .head { display: flex; align-items: center; gap: .8rem; }
+  .dot { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 14px; background: linear-gradient(150deg, var(--c2), var(--c1)); box-shadow: 0 8px 18px -6px var(--c1), inset 0 1px 0 rgba(255,255,255,.6); }
+  .card h3 { margin: 0; font-size: 1.45rem; letter-spacing: -.02em; line-height: 1.1; }
+  .kind { margin: .1rem 0 0; color: var(--soft); font-size: .95rem; }
+  .desc { margin: 0; max-width: 34rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+  .chips li { font-size: .82rem; padding: .22rem .65rem; border-radius: 999px; background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9); color: var(--soft); }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+  .btn { display: inline-flex; align-items: center; gap: .4rem; font: inherit; font-size: .95rem; font-weight: 600; padding: .55rem 1rem; border-radius: 999px; text-decoration: none; cursor: pointer; color: var(--ink); background: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(40,50,100,.08); transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(40,50,100,.14); }
+  .btn.primary { color: #fff; border-color: transparent; background: linear-gradient(150deg, var(--c2), var(--c1)); box-shadow: 0 8px 20px -6px var(--c1); }
+  .w { border-radius: 20px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.9); padding: 1rem; }
+  .w small, .hint { color: var(--soft); font-size: .82rem; }
+
+  .cadence { --c1: var(--amber); --c2: var(--amber2); }
+  .claus   { --c1: var(--indigo); --c2: var(--indigo2); }
+  .trade   { --c1: var(--green); --c2: var(--green2); }
+  .ludus   { --c1: var(--pink); --c2: var(--pink2); }
+  .auto    { --c1: var(--sky); --c2: var(--sky2); }
+
+  /* Cadence */
+  .w-cad { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.1rem; align-items: center; }
+  .ring { position: relative; width: 9.5rem; height: 9.5rem; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 9; }
+  .ring .track { stroke: rgba(255,154,31,.18); }
+  .ring .prog { stroke: var(--amber); stroke-linecap: round; stroke-dasharray: 314.16; stroke-dashoffset: 314.16; transition: stroke-dashoffset .6s cubic-bezier(.2,.9,.3,1); }
+  .ring .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring b { font-size: 1.7rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+  .todo label { display: flex; align-items: center; gap: .6rem; padding: .45rem .6rem; border-radius: 12px; cursor: pointer; background: rgba(255,255,255,.6); }
+  .todo input { appearance: none; -webkit-appearance: none; flex: none; width: 1.25rem; height: 1.25rem; margin: 0; border-radius: 7px; border: 2px solid var(--amber); display: grid; place-content: center; transition: background .2s; cursor: pointer; }
+  .todo input::after { content: ""; width: .32rem; height: .6rem; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) scale(0); transition: transform .2s cubic-bezier(.2,.9,.3,1.6); margin-top: -2px; }
+  .todo input:checked { background: var(--amber); }
+  .todo input:checked::after { transform: rotate(45deg) scale(1); }
+  .todo input:checked + span { color: var(--soft); text-decoration: line-through; }
+  .todo time { margin-left: auto; color: var(--soft); font-size: .82rem; font-variant-numeric: tabular-nums; }
+
+  /* Claustrum */
+  .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+  .app { aspect-ratio: 1; border-radius: 26%; background: linear-gradient(150deg, var(--a2), var(--a1)); position: relative; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+  .app.locked { filter: grayscale(.9) opacity(.55); }
+  .app.locked::after { content: ""; position: absolute; inset: 0; background: center / 42% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2.5' fill='%23fff'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+  .shake .app.locked { animation: shake .45s; }
+  @keyframes shake { 20% { transform: translateX(-5px) rotate(-3deg); } 50% { transform: translateX(5px) rotate(3deg); } 80% { transform: translateX(-3px); } }
+  .lockrow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .9rem; flex-wrap: wrap; }
+  .lockmsg { margin: 0; font-size: .92rem; font-weight: 600; }
+
+  /* Tradebook */
+  .w-trade { padding: .75rem; }
+  #chart { display: block; width: 100%; height: 13rem; }
+  .tbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .6rem; }
+  .tbar .btn { padding: .4rem .85rem; font-size: .88rem; }
+  .pnl { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Ludus */
+  .flip { perspective: 900px; height: 11.5rem; cursor: pointer; border: 0; padding: 0; background: none; font: inherit; color: inherit; width: 100%; display: block; }
+  .flip .face { height: 100%; border-radius: 20px; background: linear-gradient(150deg, rgba(255,255,255,.9), rgba(255,236,245,.8)); border: 1px solid #fff; display: grid; place-content: center; text-align: center; padding: 1rem; transition: transform .6s cubic-bezier(.3,.8,.3,1.1); transform-style: preserve-3d; }
+  .flip.turn .face { transform: rotateY(90deg); }
+  .flip .lang { justify-self: center; font-size: .8rem; font-weight: 700; color: #fff; background: var(--pink); padding: .12rem .6rem; border-radius: 999px; }
+  .flip .word { font-size: 2rem; font-weight: 750; letter-spacing: -.03em; margin: .4rem 0 .2rem; }
+  .flip .gloss { color: var(--soft); font-size: .95rem; }
+
+  /* Automationen */
+  .auto .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: center; }
+  .auto ul.pts { margin: 0; padding-left: 1.1rem; }
+  .auto ul.pts li { margin-bottom: .45rem; }
+  .flow { position: relative; height: 12.5rem; overflow: hidden; }
+  .inbox { position: absolute; left: 50%; top: .6rem; transform: translateX(-50%); padding: .3rem .9rem; border-radius: 999px; background: #fff; font-size: .85rem; font-weight: 600; box-shadow: 0 6px 16px rgba(30,167,253,.25); }
+  .folders { position: absolute; left: .75rem; right: .75rem; bottom: .75rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .folder { border-radius: 14px; background: rgba(255,255,255,.85); border: 1px solid #fff; padding: .5rem .4rem; text-align: center; font-size: .82rem; transition: transform .2s; }
+  .folder b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .folder.bump { transform: scale(1.08); }
+  .mail { position: absolute; left: 50%; top: 2.6rem; width: 1.7rem; height: 1.2rem; margin-left: -.85rem; border-radius: 4px; background: #fff; box-shadow: 0 4px 10px rgba(30,60,120,.2); border-top: 4px solid var(--mc, var(--sky)); animation: fall 1.5s cubic-bezier(.5,0,.6,1) forwards; }
+  @keyframes fall { 15% { transform: translate(0, .4rem) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), 6.4rem) rotate(var(--rot)) scale(.6); opacity: 0; } }
+
+  /* Holen */
+  .get { padding-top: 3rem; padding-bottom: 2rem; }
+  .get .grid > div { grid-column: span 4; border-radius: 24px; padding: 1.4rem; }
+  .get h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+  .get p { margin: 0; color: var(--soft); }
+  .contact { padding-top: 2rem; padding-bottom: 4rem; }
+  .contact .box { border-radius: 28px; padding: clamp(1.5rem, 4vw, 2.5rem); display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; justify-content: space-between; }
+  .contact p { margin: 0; color: var(--soft); max-width: 32rem; }
+  .contact .btn.primary { --c1: var(--indigo); --c2: var(--indigo2); }
+  footer { text-align: center; color: var(--soft); font-size: .9rem; padding-bottom: 2rem; }
+
+  @media (max-width: 56rem) {
+    .c7, .c5, .c8, .c4, .get .grid > div { grid-column: span 12; }
+    .auto .cols { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 30rem) {
+    .nav nav a:not(.keep) { display: none; }
+    .w-cad { grid-template-columns: 1fr; justify-items: center; }
+    .todo { width: 100%; }
+    .shelf { height: 14rem; }
+    .book { --w: 3.3rem !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .orb, .book, .mail, .shake .app.locked { animation: none !important; }
+    * { transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i><i class="orb o5"></i></div>
+
+<header class="wrap nav">
+  <div class="bar glass">
+    <a class="mark" href="#top">novus opus</a>
+    <nav aria-label="Main navigation">
+      <a href="#bibliothek">Library</a>
+      <a href="#holen">Get the apps</a>
+      <a href="#kontakt">Contact</a>
+      <a class="keep" href="https://github.com/paleslui">GitHub</a>
+      <a class="keep" href="/" lang="de" hreflang="de" aria-label="Deutsche Version">DE</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <h1>A small library of self-built software.</h1>
+    <p>Apps and automations I use every day myself. Pull a book off the shelf.</p>
+    <div class="shelf">
+      <a class="book" href="#cadence" style="--c1:var(--amber);--c2:var(--amber2);--h:13.5rem;--w:4.4rem;--d:.05s"><span>Cadence</span></a>
+      <a class="book" href="#claustrum" style="--c1:var(--indigo);--c2:var(--indigo2);--h:15.5rem;--w:4.8rem;--d:.15s"><span>Claustrum</span></a>
+      <a class="book" href="#tradebook" style="--c1:var(--green);--c2:var(--green2);--h:14.2rem;--w:5.2rem;--d:.25s"><span>Tradebook</span></a>
+      <a class="book" href="#ludus" style="--c1:var(--pink);--c2:var(--pink2);--h:11.5rem;--w:3.8rem;--d:.35s"><span>Ludus</span></a>
+      <a class="book" href="#automationen" style="--c1:var(--sky);--c2:var(--sky2);--h:14.8rem;--w:4.2rem;--r:9deg;--d:.5s"><span>Automations</span></a>
+      <div class="plank glass"></div>
+    </div>
+  </section>
+
+  <section class="wrap lib" id="bibliothek">
+    <h2>The library</h2>
+    <p class="lead">Each card lets you try a piece of the app. The previews run here in your browser on sample data.</p>
+
+    <div class="grid">
+
+      <article class="card glass cadence c7" id="cadence">
+        <div class="head"><span class="dot"></span><div><h3>Cadence</h3><p class="kind">Planner, calendar, notes and vocabulary, for web and Android</p></div></div>
+        <div class="w w-cad">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="50"/><circle class="prog" id="prog" cx="60" cy="60" r="50"/></svg>
+            <div class="mid"><b id="clock">00:00</b><small id="done">0 of 4</small></div>
+          </div>
+          <ul class="todo" id="todo">
+            <li><label><input type="checkbox" checked><span>Today's vocabulary</span><time>07:30</time></label></li>
+            <li><label><input type="checkbox"><span>Send application</span><time>10:00</time></label></li>
+            <li><label><input type="checkbox"><span>Workout</span><time>17:30</time></label></li>
+            <li><label><input type="checkbox"><span>Plan the week</span><time>20:00</time></label></li>
+          </ul>
+        </div>
+        <p class="desc">A core that fires reminders at the exact minute, and modules that plug into it. Works offline; sync between phone and laptop is end-to-end encrypted.</p>
+        <ul class="chips"><li>React</li><li>Capacitor</li><li>AES-GCM</li><li>PHP</li><li>GitHub Actions</li></ul>
+        <div class="actions">
+          <a class="btn primary" href="https://cadence.novus-opus.ch">Open in browser</a>
+          <a class="btn" href="https://github.com/paleslui/Cadence">View code</a>
+          <a class="btn" href="mailto:info@novus-opus.ch?subject=APK%20request%20Cadence">Request APK</a>
+        </div>
+      </article>
+
+      <article class="card glass claus c5" id="claustrum">
+        <div class="head"><span class="dot"></span><div><h3>Claustrum</h3><p class="kind">App blocker for GrapheneOS, native Kotlin</p></div></div>
+        <div class="w" id="claus">
+          <div class="apps" aria-hidden="true">
+            <span class="app locked" style="--a1:#ff5f6d;--a2:#ffc371"></span><span class="app locked" style="--a1:#1ea7fd;--a2:#8fdcff"></span>
+            <span class="app" style="--a1:#10b981;--a2:#6ee7c7"></span><span class="app locked" style="--a1:#f0468c;--a2:#ff9ec4"></span>
+            <span class="app locked" style="--a1:#5b5bf0;--a2:#9d8cff"></span><span class="app" style="--a1:#ff9a1f;--a2:#ffd25e"></span>
+            <span class="app locked" style="--a1:#151a2d;--a2:#5b6480"></span><span class="app locked" style="--a1:#e11d48;--a2:#fb7185"></span>
+          </div>
+          <div class="lockrow">
+            <p class="lockmsg" id="lockmsg" aria-live="polite">Schedule “Focus” active</p>
+            <button class="btn" id="unlock" type="button">Unlock</button>
+          </div>
+        </div>
+        <p class="desc">Blocks apps, websites and notifications on schedules and pins Private DNS. Loosening it takes a 32-character code that exists only on paper. No network access, 158 unit tests.</p>
+        <ul class="chips"><li>Kotlin</li><li>Accessibility Service</li><li>no AndroidX</li></ul>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/paleslui/Claustrum">View code</a>
+          <a class="btn" href="mailto:info@novus-opus.ch?subject=APK%20request%20Claustrum">Request APK</a>
+        </div>
+      </article>
+
+      <article class="card glass trade c8" id="tradebook">
+        <div class="head"><span class="dot"></span><div><h3>Tradebook</h3><p class="kind">Trading journal with backtesting, candle by candle</p></div></div>
+        <div class="w w-trade">
+          <canvas id="chart" role="img" aria-label="Candlestick chart replaying sample data"></canvas>
+          <div class="tbar">
+            <button class="btn" id="play" type="button">Pause</button>
+            <button class="btn" id="buy" type="button">Buy</button>
+            <button class="btn" id="sell" type="button">Sell</button>
+            <button class="btn" id="flat" type="button">Close</button>
+            <span class="pnl" id="pnl">0.0 points</span>
+          </div>
+        </div>
+        <p class="desc">Log and review trades with a dashboard, calendar, journal and reports. In backtesting you replay historical 1-minute data and trade inside it, like this small version here.</p>
+        <ul class="chips"><li>React</li><li>Vite</li><li>Supabase</li><li>Row Level Security</li><li>Cloudflare Pages</li></ul>
+        <div class="actions">
+          <a class="btn primary" href="https://tradebook.novus-opus.ch">Open in browser</a>
+          <a class="btn" href="https://github.com/paleslui/Tradebook">View code</a>
+        </div>
+      </article>
+
+      <article class="card glass ludus c4" id="ludus">
+        <div class="head"><span class="dot"></span><div><h3>Ludus</h3><p class="kind">Vocabulary and word games</p></div></div>
+        <button class="flip" id="flip" type="button" aria-label="Next word">
+          <div class="face"><span class="lang" id="lang">IT</span><div class="word" id="word">meriggiare</div><div class="gloss" id="gloss">to spend the midday heat in the shade</div></div>
+        </button>
+        <p class="desc">Practise Italian, German, English and French. Works offline, with no login and no server.</p>
+        <ul class="chips"><li>JavaScript</li><li>PWA</li><li>GitHub Pages</li></ul>
+        <div class="actions">
+          <a class="btn primary" href="https://vocab.novus-opus.ch">Open in browser</a>
+          <a class="btn" href="https://github.com/paleslui/Ludus">View code</a>
+        </div>
+      </article>
+
+      <article class="card glass auto c12" id="automationen">
+        <div class="cols">
+          <div style="display:flex;flex-direction:column;gap:1.1rem">
+            <div class="head"><span class="dot"></span><div><h3>Automation for small businesses</h3><p class="kind">Client work, shown here in outline only</p></div></div>
+            <ul class="pts">
+              <li>A bot that goes through several mailboxes, sorts the emails and files documents in the right place.</li>
+              <li>A quote automation that looks up current prices through browser automation and puts them into the quote.</li>
+            </ul>
+            <ul class="chips"><li>Python</li><li>IMAP/SMTP</li><li>Browser automation</li><li>scheduled AI tasks</li></ul>
+            <div class="actions"><a class="btn primary" href="mailto:info@novus-opus.ch?subject=Automation%20request">Request an automation</a></div>
+          </div>
+          <div class="w flow" id="flow" aria-hidden="true">
+            <span class="inbox">Inbox</span>
+            <div class="folders">
+              <div class="folder" data-dx="-7.5rem"><b>0</b>Invoices</div>
+              <div class="folder" data-dx="0rem"><b>0</b>Enquiries</div>
+              <div class="folder" data-dx="7.5rem"><b>0</b>Archive</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="wrap get" id="holen">
+    <h2>Get the apps</h2>
+    <p class="lead">All four apps are free and open source.</p>
+    <div class="grid">
+      <div class="glass"><h3>Use in the browser</h3><p>Cadence, Tradebook and Ludus run right in the browser. Ludus can be installed to your home screen from there.</p></div>
+      <div class="glass"><h3>Build it yourself</h3><p>The code is on GitHub under Apache-2.0 or MIT. The READMEs explain the build.</p></div>
+      <div class="glass"><h3>Request APK</h3><p>For Cadence and Claustrum I'll send you a signed APK with its checksum. A short email is enough.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap contact" id="kontakt">
+    <div class="box glass">
+      <div>
+        <h2>Contact</h2>
+        <p>I finish my MSc in Applied Computational Life Sciences at ZHAW in January 2027 and am looking for a role in data and AI automation in Switzerland.</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="mailto:info@novus-opus.ch">Write an email</a>
+        <a class="btn" href="https://github.com/paleslui">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">© 2026 novus opus</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Lichtreflex auf den Karten folgt dem Zeiger
+  document.querySelectorAll('.card').forEach((c) => c.addEventListener('pointermove', (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  // Cadence: Uhr und Tagesring
+  const boxes = [...$('todo').querySelectorAll('input')];
+  const ring = () => {
+    const n = boxes.filter((b) => b.checked).length;
+    $('prog').style.strokeDashoffset = 314.16 * (1 - n / boxes.length);
+    $('done').textContent = n + ' of ' + boxes.length;
+  };
+  boxes.forEach((b) => b.addEventListener('change', ring));
+  const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+  tick(); setInterval(tick, 10000); setTimeout(ring, 400);
+
+  // Claustrum: die Sperre gibt nicht nach
+  let msgTimer;
+  $('unlock').addEventListener('click', () => {
+    const w = $('claus');
+    w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
+    $('lockmsg').textContent = 'Locked – code required';
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => { $('lockmsg').textContent = 'Schedule “Focus” active'; }, 2600);
+  });
+
+  // Tradebook: Mini-Replay mit erzeugten Kerzen
+  const cv = $('chart'), ctx = cv.getContext('2d');
+  let seed = 20261218;
+  const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const bars = []; let p = 5000, trend = 0;
+  for (let i = 0; i < 600; i++) {
+    if (i % 40 === 0) trend = (rnd() - .5) * 3;
+    const o = p, c = o + trend + (rnd() - .5) * 14;
+    bars.push({ o, c, h: Math.max(o, c) + rnd() * 6, l: Math.min(o, c) - rnd() * 6 }); p = c;
+  }
+  let idx = 70, playing = !calm, pos = 0, entry = 0, realized = 0, seen = false;
+  const fit = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(); };
+  function draw() {
+    const W = cv.clientWidth, H = cv.clientHeight, step = 11, n = Math.max(12, Math.floor((W - 56) / step));
+    const view = bars.slice(Math.max(0, idx - n), idx);
+    let lo = Infinity, hi = -Infinity; view.forEach((b) => { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); });
+    if (pos) { lo = Math.min(lo, entry); hi = Math.max(hi, entry); }
+    const pad = (hi - lo) * .12 + 1; lo -= pad; hi += pad;
+    const y = (v) => H - (v - lo) / (hi - lo) * H;
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(21,26,45,.07)'; ctx.lineWidth = 1;
+    for (let g = 1; g < 4; g++) { ctx.beginPath(); ctx.moveTo(0, H * g / 4); ctx.lineTo(W, H * g / 4); ctx.stroke(); }
+    view.forEach((b, i) => {
+      const x = 6 + i * step, up = b.c >= b.o; ctx.strokeStyle = ctx.fillStyle = up ? '#10b981' : '#f0468c';
+      ctx.beginPath(); ctx.moveTo(x + 3.5, y(b.h)); ctx.lineTo(x + 3.5, y(b.l)); ctx.stroke();
+      const top = y(Math.max(b.o, b.c)), ht = Math.max(1.5, Math.abs(y(b.o) - y(b.c)));
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, top, 7, ht, 2) : ctx.rect(x, top, 7, ht); ctx.fill();
+    });
+    const last = view[view.length - 1];
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(21,26,45,.35)';
+    ctx.beginPath(); ctx.moveTo(0, y(last.c)); ctx.lineTo(W, y(last.c)); ctx.stroke();
+    if (pos) { ctx.strokeStyle = '#5b5bf0'; ctx.beginPath(); ctx.moveTo(0, y(entry)); ctx.lineTo(W, y(entry)); ctx.stroke(); }
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#151a2d'; ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(last.c.toFixed(1), W - 4, Math.max(12, y(last.c) - 5));
+    const total = realized + pos * (last.c - entry);
+    $('pnl').textContent = (total >= 0 ? '+' : '') + total.toFixed(1) + ' points' + (pos ? (pos > 0 ? ' · long' : ' · short') : '');
+    $('pnl').style.color = total > 0 ? '#0a9468' : total < 0 ? '#d42a6f' : '';
+  }
+  const price = () => bars[idx - 1].c;
+  const close = () => { if (pos) { realized += pos * (price() - entry); pos = 0; } };
+  $('buy').onclick = () => { close(); pos = 1; entry = price(); draw(); };
+  $('sell').onclick = () => { close(); pos = -1; entry = price(); draw(); };
+  $('flat').onclick = () => { close(); draw(); };
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+  $('play').textContent = playing ? 'Pause' : 'Play';
+  new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
+  setInterval(() => { if (!playing || !seen) return; idx++; if (idx > bars.length) { close(); idx = 70; } draw(); }, 420);
+  addEventListener('resize', fit); fit();
+
+  // Ludus: Wortkarte
+  const words = [
+    ['IT', 'meriggiare', 'to spend the midday heat in the shade'],
+    ['DE', 'Fernweh', 'the ache for far-away places'],
+    ['EN', 'serendipity', 'un heureux hasard'],
+    ['FR', 'flâner', 'to stroll aimlessly, for the pleasure of it'],
+    ['IT', 'abbiocco', 'the drowsiness after a big meal'],
+    ['DE', 'verschlimmbessern', 'peggiorare volendo migliorare']
+  ];
+  let wi = 0, auto;
+  const next = () => {
+    const f = $('flip'); f.classList.add('turn');
+    setTimeout(() => { wi = (wi + 1) % words.length; [$('lang').textContent, $('word').textContent, $('gloss').textContent] = words[wi]; f.classList.remove('turn'); }, calm ? 0 : 300);
+  };
+  $('flip').addEventListener('click', () => { clearInterval(auto); next(); });
+  if (!calm) auto = setInterval(next, 4200);
+
+  // Automationen: Mails werden einsortiert
+  const flow = $('flow'), folders = [...flow.querySelectorAll('.folder')], cols = ['#1ea7fd', '#ff9a1f', '#10b981'];
+  let flowSeen = false;
+  new IntersectionObserver((e) => { flowSeen = e[0].isIntersecting; }).observe(flow);
+  const sort = () => {
+    if (!flowSeen || document.hidden) return;
+    const k = Math.floor(Math.random() * 3), f = folders[k], m = document.createElement('i');
+    m.className = 'mail'; m.style.setProperty('--dx', f.dataset.dx); m.style.setProperty('--rot', (k - 1) * 18 + 'deg'); m.style.setProperty('--mc', cols[k]);
+    flow.appendChild(m);
+    m.addEventListener('animationend', () => { m.remove(); const b = f.querySelector('b'); b.textContent = +b.textContent + 1; f.classList.add('bump'); setTimeout(() => f.classList.remove('bump'), 200); });
+  };
+  if (!calm) setInterval(sort, 1100);
+})();
+</script>
+</body>
+</html>
