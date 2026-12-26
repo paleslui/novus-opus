@@ -2,7 +2,7 @@
 
 Landing page for [novus-opus.ch](https://novus-opus.ch): a small library of software I built.
 
-One self-contained `index.html`, no build step and no dependencies. The previews on the page (clock, candle replay, word card, mail sorter) run in the browser on sample data.
+One self-contained `index.html` per language, no build step and no dependencies. A shelf of books: each opens into a short description and a small preview that runs in the browser on sample data. Leave the pointer still and the shelf turns into the other kind of library.
 
 Served by GitHub Pages from the `main` branch.
 
