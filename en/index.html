@@ -15,7 +15,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Novus Opus – a small library of self-built software</title>
-<meta name="description" content="Android apps, web apps and automations, built in my own workshop. Cadence, Claustrum, Tradebook and Ludus: try them, read the code, download them.">
+<meta name="description" content="Android apps, web apps and automations, built in my own workshop. Cadence, Tradebook and Ludus: try them, read the code, download them.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://novus-opus.ch/en/">
@@ -237,7 +237,6 @@
     <p>Apps and automations I use every day myself. Pull a book off the shelf.</p>
     <div class="shelf">
       <a class="book" href="#cadence" style="--c1:var(--amber);--c2:var(--amber2);--h:13.5rem;--w:4.4rem;--d:.05s"><span>Cadence</span></a>
-      <a class="book" href="#claustrum" style="--c1:var(--indigo);--c2:var(--indigo2);--h:15.5rem;--w:4.8rem;--d:.15s"><span>Claustrum</span></a>
       <a class="book" href="#tradebook" style="--c1:var(--green);--c2:var(--green2);--h:14.2rem;--w:5.2rem;--d:.25s"><span>Tradebook</span></a>
       <a class="book" href="#ludus" style="--c1:var(--pink);--c2:var(--pink2);--h:11.5rem;--w:3.8rem;--d:.35s"><span>Ludus</span></a>
       <a class="book" href="#automationen" style="--c1:var(--sky);--c2:var(--sky2);--h:14.8rem;--w:4.2rem;--r:9deg;--d:.5s"><span>Automations</span></a>
@@ -270,33 +269,24 @@
         <div class="actions">
           <a class="btn primary" href="https://cadence.novus-opus.ch">Open in browser</a>
           <a class="btn" href="https://github.com/paleslui/Cadence">View code</a>
-          <a class="btn" href="https://github.com/paleslui/Cadence/releases/latest">Download APK</a>
+          <a class="btn" href="mailto:info@novus-opus.ch?subject=APK%20request%20Cadence">Request APK</a>
         </div>
       </article>
 
-      <article class="card glass claus c5" id="claustrum">
-        <div class="head"><span class="dot"></span><div><h3>Claustrum</h3><p class="kind">App blocker for GrapheneOS, native Kotlin</p></div></div>
-        <div class="w" id="claus">
-          <div class="apps" aria-hidden="true">
-            <span class="app locked" style="--a1:#ff5f6d;--a2:#ffc371"></span><span class="app locked" style="--a1:#1ea7fd;--a2:#8fdcff"></span>
-            <span class="app" style="--a1:#10b981;--a2:#6ee7c7"></span><span class="app locked" style="--a1:#f0468c;--a2:#ff9ec4"></span>
-            <span class="app locked" style="--a1:#5b5bf0;--a2:#9d8cff"></span><span class="app" style="--a1:#ff9a1f;--a2:#ffd25e"></span>
-            <span class="app locked" style="--a1:#151a2d;--a2:#5b6480"></span><span class="app locked" style="--a1:#e11d48;--a2:#fb7185"></span>
-          </div>
-          <div class="lockrow">
-            <p class="lockmsg" id="lockmsg" aria-live="polite">Schedule “Focus” active</p>
-            <button class="btn" id="unlock" type="button">Unlock</button>
-          </div>
-        </div>
-        <p class="desc">Blocks apps, websites and notifications on schedules and pins Private DNS. Loosening it takes a 32-character code that exists only on paper. No network access, 158 unit tests.</p>
-        <ul class="chips"><li>Kotlin</li><li>Accessibility Service</li><li>no AndroidX</li></ul>
+      <article class="card glass ludus c5" id="ludus">
+        <div class="head"><span class="dot"></span><div><h3>Ludus</h3><p class="kind">Vocabulary, word games and chess tactics</p></div></div>
+        <button class="flip" id="flip" type="button" aria-label="Next word">
+          <div class="face"><span class="lang" id="lang">IT</span><div class="word" id="word">meriggiare</div><div class="gloss" id="gloss">to spend the midday heat in the shade</div></div>
+        </button>
+        <p class="desc">Practise Italian, German, English and French, plus a chess tactics trainer. Works offline, with no login and no server.</p>
+        <ul class="chips"><li>Preact</li><li>PWA</li><li>GitHub Pages</li></ul>
         <div class="actions">
-          <a class="btn primary" href="https://github.com/paleslui/Claustrum">View code</a>
-          <a class="btn" href="mailto:info@novus-opus.ch?subject=APK%20request%20Claustrum">Request APK</a>
+          <a class="btn primary" href="https://vocab.novus-opus.ch">Open in browser</a>
+          <a class="btn" href="https://github.com/paleslui/Ludus">View code</a>
         </div>
       </article>
 
-      <article class="card glass trade c8" id="tradebook">
+      <article class="card glass trade c12" id="tradebook">
         <div class="head"><span class="dot"></span><div><h3>Tradebook</h3><p class="kind">Trading journal with backtesting, candle by candle</p></div></div>
         <div class="w w-trade">
           <canvas id="chart" role="img" aria-label="Candlestick chart replaying sample data"></canvas>
@@ -313,19 +303,6 @@
         <div class="actions">
           <a class="btn primary" href="https://tradebook.novus-opus.ch/demo">Open the demo</a>
           <a class="btn" href="https://github.com/paleslui/Tradebook">View code</a>
-        </div>
-      </article>
-
-      <article class="card glass ludus c4" id="ludus">
-        <div class="head"><span class="dot"></span><div><h3>Ludus</h3><p class="kind">Vocabulary and word games</p></div></div>
-        <button class="flip" id="flip" type="button" aria-label="Next word">
-          <div class="face"><span class="lang" id="lang">IT</span><div class="word" id="word">meriggiare</div><div class="gloss" id="gloss">to spend the midday heat in the shade</div></div>
-        </button>
-        <p class="desc">Practise Italian, German, English and French. Works offline, with no login and no server.</p>
-        <ul class="chips"><li>Preact</li><li>PWA</li><li>GitHub Pages</li></ul>
-        <div class="actions">
-          <a class="btn primary" href="https://vocab.novus-opus.ch">Open in browser</a>
-          <a class="btn" href="https://github.com/paleslui/Ludus">View code</a>
         </div>
       </article>
 
@@ -356,11 +333,11 @@
 
   <section class="wrap get" id="holen">
     <h2>Get the apps</h2>
-    <p class="lead">All four apps are free and open source.</p>
+    <p class="lead">All three apps are free and open source.</p>
     <div class="grid">
       <div class="glass"><h3>Use in the browser</h3><p>Cadence and Ludus run right in the browser, Tradebook as a demo without an account. Ludus can be installed to your home screen from there.</p></div>
       <div class="glass"><h3>Build it yourself</h3><p>The code is on GitHub under AGPL-3.0. The READMEs explain the build.</p></div>
-      <div class="glass"><h3>Android APK</h3><p>Cadence is available as a signed APK with its checksum on GitHub Releases. For Claustrum I'll send it to you on request.</p></div>
+      <div class="glass"><h3>Request APK</h3><p>Cadence is also available as an Android app. I'll send you a signed APK with its checksum; a short email is enough.</p></div>
     </div>
   </section>
 
@@ -402,16 +379,6 @@
   boxes.forEach((b) => b.addEventListener('change', ring));
   const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
   tick(); setInterval(tick, 10000); setTimeout(ring, 400);
-
-  // Claustrum: die Sperre gibt nicht nach
-  let msgTimer;
-  $('unlock').addEventListener('click', () => {
-    const w = $('claus');
-    w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
-    $('lockmsg').textContent = 'Locked – code required';
-    clearTimeout(msgTimer);
-    msgTimer = setTimeout(() => { $('lockmsg').textContent = 'Schedule “Focus” active'; }, 2600);
-  });
 
   // Tradebook: Mini-Replay mit erzeugten Kerzen
   const cv = $('chart'), ctx = cv.getContext('2d');
