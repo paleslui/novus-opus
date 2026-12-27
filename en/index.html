@@ -72,6 +72,18 @@
   .sa { --c1: #60a5fa; --c2: #2563eb; --c3: #1e3a8a; --ink: #0b1f4d; }
   .ru { --c1: #fb7185; --c2: #e11d48; --c3: #9f1239; --ink: #4c0519; }
   .am { --c1: #c4b5fd; --c2: #8b5cf6; --c3: #5b21b6; --ink: #2e1065; }
+  .ka { --c1: #fdba74; --c2: #ea580c; --c3: #9a3412; --ink: #431407; }
+  .vl { fill: var(--pale); transform-box: fill-box; transform-origin: 50% 100%; animation: vl 6s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes vl { 0%, 100% { transform: scaleY(.25); opacity: .55; } 35%, 60% { transform: scaleY(1); opacity: 1; } }
+  .smp { display: block; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+  .smp .id { font-family: var(--mono); font-size: .82rem; color: var(--dim); }
+  .smp .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin: .9rem 0 1rem; }
+  .smp .steps span { border-radius: 999px; padding: .3rem 0; text-align: center; font-size: .78rem; color: var(--dim); background: rgba(255,255,255,.05); transition: background .3s, color .3s; }
+  .smp .steps span.done { background: var(--c3); color: var(--pale); }
+  .smp .steps span.now { background: var(--c2); color: #fff; }
+  .smp ol { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: .78rem; color: var(--dim); min-height: 6.2rem; }
+  .smp ol li { padding: .18rem 0; border-top: 1px solid var(--line); }
+  .smp ol li:last-child { color: var(--text); }
   .bk .t { position: absolute; left: 0; right: 0; bottom: 46px; height: 45%; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 600; letter-spacing: .08em; font-size: .98rem; color: var(--pale); text-shadow: 0 1px 2px rgba(0,0,0,.35); white-space: nowrap; }
   .bk .m { position: absolute; left: 50%; top: 52px; width: 54px; height: 71px; margin-left: -27px; }
   .bk .m svg { width: 100%; height: 100%; overflow: visible; }
@@ -175,7 +187,9 @@
     .tome { grid-template-columns: 1fr; } .tome::before { display: none; } .pg { min-height: 0; padding: 1.6rem 1.3rem; } .pg.l { border-radius: 18px 18px 0 0; border-right: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); border-bottom: 0; } .pg.r { border-radius: 0 0 18px 18px; border-left: 1px solid color-mix(in srgb, var(--c2) 45%, transparent); }
     .cad { grid-template-columns: 1fr; justify-items: center; } .todo { width: 100%; }
   }
-  @media (prefers-reduced-motion: reduce) { .bk, .ringp, .cn, .en, .mail, .glitch, .ping button::after { animation: none !important; } .en { opacity: 1; } * { transition-duration: .01ms !important; } }
+  @media (max-width: 46rem) { .smp .steps { gap: .25rem; } .smp .steps span { font-size: .68rem; } }
+  @media (max-width: 27rem) { .shelf { gap: 4px; } .bk { --w: 57px !important; } .f.keep { --w: 12px !important; } }
+  @media (prefers-reduced-motion: reduce) { .bk, .ringp, .cn, .en, .vl, .mail, .glitch, .ping button::after { animation: none !important; } .en { opacity: 1; } * { transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
@@ -212,6 +226,9 @@
           <span class="m"><svg viewBox="0 0 64 84" aria-hidden="true"><path d="M4 70h56M22 62v8M42 62v8" stroke="#f6e3a8" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><rect class="en" style="--d:0s;--x:-20px" x="24" y="8" width="16" height="11" rx="2"/><rect class="en" style="--d:-1.2s;--x:0px" x="24" y="8" width="16" height="11" rx="2"/><rect class="en" style="--d:-2.4s;--x:20px" x="24" y="8" width="16" height="11" rx="2"/></svg></span>
           <span class="t">Automations</span></button>
         <span class="bk f ru" style="--w:32px;--h:240px;--i:.54s"></span>
+        <button class="bk ka" type="button" data-book="labtrack" style="--w:104px;--h:286px;--hs:226px;--i:.6s">
+          <span class="m"><svg viewBox="0 0 64 84" aria-hidden="true"><path d="M6 72h52" stroke="#f6e3a8" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><g fill="none" stroke="#f6e3a8" stroke-width="2.4" stroke-linejoin="round"><path d="M10 12v44a6 6 0 0 0 12 0V12M26 12v44a6 6 0 0 0 12 0V12M42 12v44a6 6 0 0 0 12 0V12"/><path d="M7 12h18M23 12h18M39 12h18" stroke-linecap="round"/></g><rect class="vl" style="--d:0s" x="13" y="30" width="6" height="28" rx="3"/><rect class="vl" style="--d:-2s" x="29" y="30" width="6" height="28" rx="3"/><rect class="vl" style="--d:-4s" x="45" y="30" width="6" height="28" rx="3"/></svg></span>
+          <span class="t">LabTrack</span></button>
         <span class="bk f lean" style="--w:30px;--h:220px"></span>
       </div>
       <div class="plank"></div>
@@ -291,6 +308,19 @@
       <div class="pg r">
         <p class="cap">Mail that sorts itself.</p>
         <div class="fig flow" id="flow" aria-hidden="true"><span class="inbox">Inbox</span><div class="folders"><div class="folder" data-dx="-7rem"><b>0</b>Invoices</div><div class="folder" data-dx="0rem"><b>0</b>Enquiries</div><div class="folder" data-dx="7rem"><b>0</b>Archive</div></div></div>
+      </div>
+    </div>
+    <div class="spread" data-spread="labtrack" hidden>
+      <div class="pg l">
+        <h2>LabTrack</h2><p class="kind">Sample tracking for the lab</p>
+        <p>Follows biological samples from collection to use or disposal: where each one is, who has it and what happened to it.</p>
+        <p>With roles, projects, labels and a log that cannot be changed afterwards. Built during my studies.</p>
+        <div class="stack">Python · Flask · SQLAlchemy · pytest</div>
+        <ul class="links"><li><a href="https://github.com/paleslui/LabTrack">View the code</a></li></ul>
+      </div>
+      <div class="pg r">
+        <p class="cap">One sample on its way. Click for the next step.</p>
+        <div class="fig"><button class="smp" id="smp" type="button" aria-label="Next step"><span class="id" id="smpId">S-0042 · Plasma</span><span class="steps" id="smpSteps"><span>Collected</span><span>Stored</span><span>Reserved</span><span>Used</span></span><ol id="smpLog"></ol></button></div>
       </div>
     </div>
   </div>
@@ -428,6 +458,20 @@
   if (!calm) setInterval(() => { if (current !== 'automationen' || document.hidden) return; const k = Math.floor(Math.random() * 3), f = folders[k], m = document.createElement('i');
     m.className = 'mail'; m.style.setProperty('--dx', f.dataset.dx); m.style.setProperty('--rot', (k - 1) * 16 + 'deg'); flow.appendChild(m);
     m.addEventListener('animationend', () => { m.remove(); const b = f.querySelector('b'); b.textContent = +b.textContent + 1; f.classList.add('bump'); setTimeout(() => f.classList.remove('bump'), 200); }); }, 1100);
+
+  /* LabTrack: eine Probe durchläuft ihre Stationen */
+  (() => {
+    const LOG = ["alice · collected, 2 ml", "bob · stored, freezer B, slot 3", "alice · reserved for project 7", "bob · used, remainder disposed"], kinds = ['Plasma', 'DNA', 'RNA', 'Serum'], steps = [...$('smpSteps').children], log = $('smpLog');
+    let st = -1, n = 42, clock = 9 * 60 + 14;
+    const show = () => { steps.forEach((el, i) => { el.className = i < st ? 'done' : i === st ? 'now' : ''; }); };
+    const step = () => {
+      if (st >= 3) { st = -1; n++; log.textContent = ''; $('smpId').textContent = 'S-' + String(n).padStart(4, '0') + ' · ' + kinds[n % 4]; }
+      st++; clock += 7 + (n * 13 + st * 29) % 50; const li = document.createElement('li');
+      li.textContent = String(Math.floor(clock / 60) % 24).padStart(2, '0') + ':' + String(clock % 60).padStart(2, '0') + '  ' + LOG[st]; log.appendChild(li); show();
+    };
+    step(); let timer = calm ? 0 : setInterval(() => { if (current === 'labtrack' && !document.hidden) step(); }, 2600);
+    $('smp').addEventListener('click', () => { clearInterval(timer); step(); });
+  })();
 
   /* ping */
   $('ping').addEventListener('click', () => { $('pong').innerHTML = 'pong: <a href="mailto:info@novus-opus.ch">info@novus-opus.ch</a>'; $('ping').setAttribute('aria-expanded', 'true'); });
