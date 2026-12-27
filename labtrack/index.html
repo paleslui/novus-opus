@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LabTrack demo</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: #0b0f14; color: #e6edf3; font: 16px/1.5 ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 30rem; padding: 2rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .4rem; }
+  p { margin: 0 0 1rem; color: #9aa7b4; }
+  ol { margin: 0; padding: 0; list-style: none; font: .9rem/1.9 ui-monospace, Menlo, Consolas, monospace; color: #9aa7b4; }
+  ol li.on { color: #e6edf3; } ol li.done { color: #3fb950; } ol li.bad { color: #f85149; }
+  ol li::before { content: "· "; } ol li.done::before { content: "✓ "; } ol li.on::before { content: "… "; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LabTrack</h1>
+  <p id="lead">This demo runs the real Python backend inside your browser. Nothing is sent to a server, and everything resets when you reload.</p>
+  <ol id="steps">
+    <li data-s="py">Python</li>
+    <li data-s="pk">Database and libraries</li>
+    <li data-s="app">LabTrack</li>
+  </ol>
+</main>
+<script>
+(async () => {
+  const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.0/full/';
+  const de = (navigator.language || '').toLowerCase().startsWith('de');
+  if (de) {
+    document.getElementById('lead').textContent = 'Diese Demo lässt das echte Python-Backend in deinem Browser laufen. Nichts geht an einen Server, und beim Neuladen ist alles wieder wie am Anfang.';
+    document.querySelector('[data-s=pk]').textContent = 'Datenbank und Bibliotheken';
+  }
+  const step = (s, cls) => { const el = document.querySelector('[data-s=' + s + ']'); el.className = cls; };
+  let at = 'py';
+  try {
+    step('py', 'on');
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = PYODIDE + 'pyodide.js'; s.onload = ok; s.onerror = () => no(new Error('network')); document.head.appendChild(s); });
+    const py = await loadPyodide({ indexURL: PYODIDE });
+    step('py', 'done'); at = 'pk'; step('pk', 'on');
+    const [zip] = await Promise.all([fetch('labtrack-app.zip').then(r => { if (!r.ok) throw new Error('archive'); return r.arrayBuffer(); }), py.loadPackage(['sqlalchemy', 'bcrypt', 'pillow', 'sqlite3', 'markupsafe'])]);
+    step('pk', 'done'); at = 'app'; step('app', 'on');
+    py.FS.mkdirTree('/demo'); py.unpackArchive(zip, 'zip', { extractDir: '/demo' });
+    await py.runPythonAsync(`
+import sys, os, io, types
+sys.path[:0] = ['/demo/site', '/demo/src']
+os.chdir('/demo/src')
+os.environ.setdefault('SECRET_KEY', os.urandom(16).hex())
+
+# The daily e-mail job needs a background thread; a browser tab has none.
+_m = types.ModuleType('flask_apscheduler')
+class APScheduler:
+    def init_app(self, app): pass
+    def task(self, *a, **k): return lambda f: f
+    def start(self): pass
+_m.APScheduler = APScheduler
+sys.modules['flask_apscheduler'] = _m
+
+from app.app import create_app
+_app = create_app()
+_client = _app.test_client()
+
+def handle(method, url, headers, body, form):
+    """One request from the page to Flask, in process."""
+    kw = dict(method=method, headers=dict(headers or {}))
+    if form is not None:
+        data = {}
+        for name, value, filename, ctype in form:
+            item = (io.BytesIO(bytes(value)), filename, ctype or None) if filename is not None else value
+            data.setdefault(name, []).append(item)
+        kw.update(data=data, content_type='multipart/form-data')
+        kw['headers'].pop('content-type', None)
+    elif body is not None:
+        kw['data'] = bytes(body)
+    r = _client.open(url, **kw)
+    c = _client.get_cookie('csrf_token')
+    return r.status_code, [(k, v) for k, v in r.headers.items() if k.lower() != 'set-cookie'], r.get_data(), (c.value if c else '')
+`);
+    const handle = py.globals.get('handle');
+    const call = (method, url, headers, body, form) => {
+      const res = handle(method, url, py.toPy(headers), body ? py.toPy(body) : undefined, form ? py.toPy(form) : undefined);
+      const [status, hdrs, data, csrf] = res.toJs({ create_proxies: false }); res.destroy();
+      if (csrf) document.cookie = 'csrf_token=' + csrf + '; path=/; SameSite=Lax';
+      return { status, headers: hdrs, data };
+    };
+    const realFetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      init = init || {};
+      const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+      if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) return realFetch(input, init);
+      const headers = {}; new Headers(init.headers || {}).forEach((v, k) => { headers[k] = v; });
+      let body = null, form = null;
+      if (init.body instanceof FormData) {
+        form = [];
+        for (const [k, v] of init.body.entries()) form.push(v instanceof File ? [k, new Uint8Array(await v.arrayBuffer()), v.name, v.type] : [k, String(v), null, null]);
+      } else if (typeof init.body === 'string') body = new TextEncoder().encode(init.body);
+      else if (init.body instanceof Blob) body = new Uint8Array(await init.body.arrayBuffer());
+      else if (init.body) body = new Uint8Array(init.body);
+      const r = call((init.method || 'GET').toUpperCase(), url.pathname + url.search, headers, body, form);
+      return new Response([204, 205, 304].includes(r.status) ? null : r.data, { status: r.status, headers: r.headers });
+    };
+    // Plain links into the API (attachment downloads) never reach fetch: route them through it.
+    window.addEventListener('click', async e => {
+      const a = e.target.closest && e.target.closest('a[href^="/api/"]'); if (!a) return;
+      e.preventDefault();
+      const r = await fetch(a.getAttribute('href')), blob = await r.blob(), cd = r.headers.get('content-disposition') || '';
+      const name = (/filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(cd) || [])[1] || a.getAttribute('download') || 'download';
+      const x = document.createElement('a'); x.href = URL.createObjectURL(blob); x.download = decodeURIComponent(name); document.body.appendChild(x); x.click(); x.remove();
+    }, true);
+
+    const page = call('GET', '/', {}, null, null);
+    step('app', 'done');
+    const note = de ? 'Demo: Das Python-Backend läuft in diesem Browser-Tab. Nichts wird gespeichert, nach dem Neuladen ist alles wie am Anfang.'
+                    : 'Demo: the Python backend runs in this browser tab. Nothing is saved; a reload starts over.';
+    document.open(); document.write(new TextDecoder().decode(page.data)); document.close();
+    const bar = () => {
+      const b = document.createElement('div'); b.textContent = note; b.setAttribute('role', 'note');
+      b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:.45rem .9rem;background:#111827;color:#d1d5db;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:center;border-top:1px solid #374151';
+      document.body.appendChild(b); document.body.style.paddingBottom = '2.4rem';
+    };
+    if (document.body) bar(); else window.addEventListener('DOMContentLoaded', bar);
+  } catch (err) {
+    console.error(err); step(at, 'bad');
+    const p = document.createElement('p'); p.style.marginTop = '1rem';
+    p.textContent = de ? 'Das hat nicht geklappt. Die Demo braucht einen aktuellen Browser und einmalig eine Internetverbindung (etwa 15 MB). Bitte neu laden.' : 'That did not work. The demo needs a current browser and, once, an internet connection (about 15 MB). Please reload.';
+    document.querySelector('main').appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>
